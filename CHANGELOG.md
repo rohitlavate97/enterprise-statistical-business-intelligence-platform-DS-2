@@ -74,4 +74,20 @@ grouped by phase branch.
 ### commit 5 — test: pipeline tests
 - Added `tests/test_pipelines.py` with 100% pass rate covering loaders, query plans, validator, cleaner, and benchmark suite.
 
+## phase-04-assumption-checking
+
+### commit 1 — feat: descriptive statistics module
+- Implemented `statistics/descriptive.py` (`DescriptiveStatistics`) computing mean, std_dev, variance, median, IQR, MAD, skewness, and Fisher kurtosis.
+
+### commit 2 — feat: normality tests
+- Implemented `statistics/assumptions/normality.py` (`NormalityChecker`) with sample-size dependent test selection (Shapiro-Wilk for $N \le 5000$, D'Agostino-Pearson K2 for $N > 5000$) returning structured decision results (`is_normal`, recommended path).
+
+### commit 3 — feat: variance homogeneity + correlation selector
+- Implemented `statistics/assumptions/homogeneity.py` (`HomogeneityChecker`) executing Levene's test for equal variances across groups.
+- Implemented `statistics/assumptions/correlation.py` (`CorrelationSelector`) with automated decision tree choosing Pearson correlation for bivariate normal distributions and Spearman rank correlation for non-normal distributions.
+
+### commit 4 — test: assumption-check validation
+- Added `tests/test_assumptions.py` verifying descriptive metrics and assumption test decision branches on known normal, exponential, homoscedastic, and heteroscedastic distributions.
+
+
 
