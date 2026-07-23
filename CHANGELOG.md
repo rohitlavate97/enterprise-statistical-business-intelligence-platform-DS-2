@@ -211,6 +211,27 @@ grouped by phase branch.
 ### commit 6 — test: advanced analytics validation
 - Added `tests/test_advanced_analytics.py` validating RFM scoring, ABC Pareto boundaries, price elasticity curve fitting, DiD causal lift, and store performance ratios.
 
+## phase-12-visualization-layer
+
+### commit 1 — feat: Plotly theme & base utilities
+- Implemented `visualization/theme.py` with custom Slate enterprise dark theme palette and font styling.
+
+### commit 2 — feat: Executive + Revenue dashboards
+- Implemented `visualization/dashboards/executive.py` (4-indicator KPI summary cards and Store Revenue hierarchy Treemap) and `visualization/dashboards/revenue.py` (7-day rolling revenue trend and channel Sunburst).
+
+### commit 3 — feat: Forecast + Statistical dashboards
+- Implemented `visualization/dashboards/forecast.py` (shaded prediction interval bands) and `visualization/dashboards/statistical.py` (Residual Q-Q plot and category Violin distribution plot).
+
+### commit 4 — feat: Correlation + Experiment dashboards
+- Implemented `visualization/dashboards/correlation.py` (Feature correlation heatmap) and `visualization/dashboards/experiment.py` (A/B experiment FDR-adjusted confidence interval forest plot).
+
+### commit 5 — feat: interactivity + captions
+- Implemented `visualization/captions.py` (`ChartCaptionGenerator`) providing mandatory plain-language interpretation captions and common misinterpretation warnings.
+
+### commit 6 — test: chart smoke tests
+- Added `tests/test_visualization.py` asserting all 6 dashboard builders return valid `plotly.graph_objects.Figure` instances and verifying caption generator output.
+
+
 
 
 
