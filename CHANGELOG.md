@@ -106,6 +106,24 @@ grouped by phase branch.
 ### commit 5 — test: ground-truth validation
 - Added `tests/test_hypothesis_testing.py` verifying ground-truth promotion lift (+35% volume) detection, false positive rate control ($\le 0.05$), ANOVA post-hoc Tukey, Chi-Square expected frequency warnings, and p-value corrections.
 
+## phase-06-ab-testing-framework
+
+### commit 1 — feat: power analysis & sample-size calculator
+- Implemented `statistics/experiments/power.py` (`PowerCalculator`) for pre-registration sample size and power calculation on continuous and binary metrics.
+
+### commit 2 — feat: test-selection engine
+- Implemented `statistics/experiments/selection.py` (`ExperimentTestSelector`) routing continuous metrics through assumption-checked t-tests/Mann-Whitney U and binary conversion metrics through Two-Proportion Z-tests with confidence intervals.
+
+### commit 3 — feat: experiment reporting
+- Implemented `statistics/experiments/reporting.py` (`ExperimentReporter`) executing multi-metric experiment evaluations with Benjamini-Hochberg FDR correction.
+
+### commit 4 — feat: experiment dashboard data layer
+- Implemented `statistics/experiments/dashboard_data.py` (`ExperimentDashboardDataLoader`) preparing Polars DataFrames from evaluation reports for Plotly UI rendering.
+
+### commit 5 — test: framework validation
+- Added `tests/test_ab_testing.py` verifying sample size calculations, conversion Z-tests, multi-metric FDR correction, and dashboard data layer output.
+
+
 
 
 
