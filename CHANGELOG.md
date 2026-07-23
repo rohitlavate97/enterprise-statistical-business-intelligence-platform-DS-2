@@ -27,3 +27,32 @@ grouped by phase branch.
 ### commit 5 — docs: README + branching convention + CHANGELOG.md init
 - Overhauled `README.md` to document the strict `phase-*` branching model and provide Docker setup instructions.
 - Formally completed Phase 1 (Project Setup).
+
+## phase-02-synthetic-data-generator
+
+### commit 1 — feat: seeded RNG core + config
+- Implemented `config/settings.py` (Pydantic Settings for data volume, dates, output path, seed).
+- Added `core/generator/seed.py` (`SeededRNG` wrapper around `numpy.random.default_rng` for bit-for-bit reproducibility).
+
+### commit 2 — feat: dimension tables
+- Implemented `core/generator/dimensions.py` for Customers, Products, Stores, Employees with realistic demography, category pricing, and store types.
+
+### commit 3 — feat: calendar tables
+- Implemented `core/generator/calendar.py` for Holiday Calendar (national & promo holidays) and Daily Weather (sinusoidal seasonal temperature waves per region).
+
+### commit 4 — feat: transactional tables
+- Implemented `core/generator/transactions.py` with engineered ground-truth statistical signals:
+  - +35% promo demand lift ($p < 0.001$).
+  - Weather temperature interactions (+40% beverage demand when temp > 85°F).
+  - Customer segment purchasing power differences.
+
+### commit 5 — feat: remaining tables
+- Implemented `core/generator/tables.py` for Marketing Campaigns, Discounts, Returns, Inventory.
+- Added main orchestrator `core/generator/main.py` (`SyntheticDataGenerator`) to generate all 12 tables and save as Parquet.
+
+### commit 6 — docs: data-generating process doc
+- Added `docs/data_generation_process.md` detailing relational schemas, distributions, parameters, engineered ground-truth relationships, and statistical validation expectations.
+
+### commit 7 — test: generator reproducibility tests
+- Added `tests/test_generator.py` testing seed reproducibility, table schema integrity, ground-truth promo lift presence, and Parquet file serialization.
+
