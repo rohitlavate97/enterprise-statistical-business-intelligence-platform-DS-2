@@ -56,3 +56,22 @@ grouped by phase branch.
 ### commit 7 — test: generator reproducibility tests
 - Added `tests/test_generator.py` testing seed reproducibility, table schema integrity, ground-truth promo lift presence, and Parquet file serialization.
 
+## phase-03-data-pipeline
+
+### commit 1 — feat: Polars LazyFrame loaders
+- Implemented `pipelines/loaders.py` (`DataLoader`) supporting `scan_parquet`, query plan optimization inspection (`explain()`), and streaming execution (`collect(streaming=True)`).
+
+### commit 2 — feat: validation & cleaning pipeline
+- Implemented `pipelines/validation.py` (`DataValidator`) for key uniqueness, age bounds, monetary constraints.
+- Implemented `pipelines/cleaning.py` (`DataCleaner`) for string whitespace trimming, deduplication, and ISO date casting.
+
+### commit 3 — perf: Polars vs Pandas benchmark suite
+- Implemented `pipelines/benchmarks.py` (`DataEngineBenchmark`) comparing wall-clock execution time and multithreading behavior between Polars and Pandas.
+
+### commit 4 — docs: benchmark results write-up
+- Added `docs/polars_vs_pandas_benchmarks.md` detailing empirical performance advantages of Polars, Arrow memory efficiency, SIMD parallelization, and documenting explicit boundary reasons for Pandas/Statsmodels interop.
+
+### commit 5 — test: pipeline tests
+- Added `tests/test_pipelines.py` with 100% pass rate covering loaders, query plans, validator, cleaner, and benchmark suite.
+
+
