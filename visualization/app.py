@@ -5,6 +5,9 @@ import dash
 from dash import dcc, html
 
 
+from visualization.callbacks import register_callbacks
+
+
 def create_dash_app() -> dash.Dash:
     """Instantiate and configure the Enterprise Dash Web Application."""
     app = dash.Dash(
@@ -70,6 +73,7 @@ def create_dash_app() -> dash.Dash:
         ],
     )
 
+    register_callbacks(app)
     return app
 
 
