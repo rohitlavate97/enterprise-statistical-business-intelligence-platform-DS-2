@@ -3,7 +3,6 @@
 from dataclasses import dataclass
 from typing import Any
 import numpy as np
-from statsmodels.stats.multitest import multipletests
 
 
 @dataclass
@@ -31,21 +30,38 @@ class MultipleComparisonCorrector:
     ) -> MultipleComparisonResult:
         """Apply Bonferroni (FWER) or Benjamini-Hochberg (FDR) adjustment to a vector of p-values."""
         raw_p = np.asarray(p_values, dtype=np.float64)
-        if len(raw_p) == 0:
+        n = len(raw_p)
+        if n == 0:
             raise ValueError("Multiple comparison correction requires at least one p-value.")
 
-        method_key = "fdr_bh" if method.lower() in ("benjamini-hochberg", "bh", "fdr_bh") else "bonferroni"
-        method_name = "Benjamini-Hochberg FDR" if method_key == "fdr_bh" else "Bonferroni FWER"
+        method_lower = method.lower()
+        if method_lower in ("bonferroni", "fwer"):
+            method_name = "Bonferroni FWER"
+            p_adj = np.minimum(1.0, raw_p * n)
+        else:
+            method_name = "Benjamini-Hochberg FDR"
+            # Sort order indices
+            sort_idx = np.argsort(raw_p)
+            rev_idx = np.argsort(sort_idx)
+            sorted_p = raw_p[sort_idx]
+            
+            # Step-up FDR correction formula: p_adj[i] = p_sorted[i] * N / (i + 1)
+            ranks = np.arange(1, n + 1)
+            adjusted_sorted = sorted_p * n / ranks
+            
+            # Monotonicity adjustment from highest to lowest rank
+            adjusted_sorted = np.minimum.accumulate(adjusted_sorted[::-1])[::-1]
+            p_adj = np.minimum(1.0, adjusted_sorted[rev_idx])
 
-        reject, p_adj, _, _ = multipletests(raw_p, alpha=alpha, method=method_key)
+        significant = p_adj < alpha
 
         return MultipleComparisonResult(
             method=method_name,
             raw_p_values=raw_p.tolist(),
             adjusted_p_values=p_adj.tolist(),
             alpha=alpha,
-            significant_flags=reject.tolist(),
-            num_tests=len(raw_p),
+            significant_flags=significant.tolist(),
+            num_tests=n,
             num_significant_raw=int(np.sum(raw_p < alpha)),
-            num_significant_adjusted=int(np.sum(reject)),
+            num_significant_adjusted=int(np.sum(significant)),
         )

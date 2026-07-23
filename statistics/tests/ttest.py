@@ -67,7 +67,7 @@ class TwoSampleTestEngine:
             # Rank-Biserial Correlation effect size for Mann-Whitney U
             u_stat = stat_val
             n_a, n_b = len(arr_a), len(arr_b)
-            r_rb = 1.0 - (2.0 * u_stat) / (n_a * n_b)
+            r_rb = (2.0 * u_stat) / (n_a * n_b) - 1.0
             eff_name, eff_val = "Rank-Biserial Correlation", float(r_rb)
             ci_low, ci_high = None, None
             assumptions_passed = False
