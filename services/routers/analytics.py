@@ -33,22 +33,21 @@ def compute_kpis() -> KPIResponse:
 @router.post("/experiments/evaluate", response_model=ExperimentEvaluateResponse)
 def evaluate_ab_experiment(req: ExperimentEvaluateRequest) -> ExperimentEvaluateResponse:
     """Evaluate A/B test conversion rate results using Two-Proportion Z-Test."""
-    res = exp_selector.evaluate_conversion_metric(
+    res = exp_selector.evaluate_binary_metric(
         control_conversions=req.control_conversions,
-        control_size=req.control_size,
+        control_total=req.control_size,
         treatment_conversions=req.treatment_conversions,
-        treatment_size=req.treatment_size,
-        metric_name=req.experiment_name,
+        treatment_total=req.treatment_size,
     )
 
-    rec = "SHIP TREATMENT" if res.is_statistically_significant and res.treatment_conversion_rate > res.control_conversion_rate else "DO NOT SHIP"
+    rec = "SHIP TREATMENT" if res.is_rejected and res.treatment_cr > res.control_cr else "DO NOT SHIP"
 
     return ExperimentEvaluateResponse(
         experiment_name=req.experiment_name,
-        control_conversion_rate=res.control_conversion_rate,
-        treatment_conversion_rate=res.treatment_conversion_rate,
-        z_stat=res.z_stat,
+        control_conversion_rate=res.control_cr,
+        treatment_conversion_rate=res.treatment_cr,
+        z_stat=res.z_statistic,
         p_value=res.p_value,
-        is_statistically_significant=res.is_statistically_significant,
+        is_statistically_significant=res.is_rejected,
         recommendation=rec,
     )

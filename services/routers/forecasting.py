@@ -13,7 +13,7 @@ def predict_time_series(req: ForecastRequest) -> ForecastResponse:
     """Generate ARIMA point forecast and prediction intervals for input time series."""
     try:
         res = forecaster.fit_predict(
-            series=req.historical_values,
+            train_data=req.historical_values,
             horizon=req.horizon,
             alpha=req.alpha,
         )

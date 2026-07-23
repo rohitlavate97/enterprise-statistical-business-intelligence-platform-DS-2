@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 class ForecastRequest(BaseModel):
     """Payload for time series forecasting request."""
 
-    historical_values: list[float] = Field(..., description="Historical time series observations", min_items=5)
+    historical_values: list[float] = Field(..., description="Historical time series observations", min_length=10)
     horizon: int = Field(default=5, description="Out-of-sample forecast steps", ge=1, le=30)
     alpha: float = Field(default=0.05, description="Significance level for prediction intervals")
 
