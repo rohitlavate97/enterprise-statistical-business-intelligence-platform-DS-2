@@ -89,5 +89,23 @@ grouped by phase branch.
 ### commit 4 — test: assumption-check validation
 - Added `tests/test_assumptions.py` verifying descriptive metrics and assumption test decision branches on known normal, exponential, homoscedastic, and heteroscedastic distributions.
 
+## phase-05-hypothesis-testing-module
+
+### commit 1 — feat: t-test module
+- Implemented `statistics/tests/ttest.py` (`TwoSampleTestEngine`) enforcing normality and equal variance checks prior to selecting Student's t, Welch's t, or Mann-Whitney U non-parametric fallback, computing Cohen's d / Rank-Biserial correlation effect sizes.
+
+### commit 2 — feat: ANOVA module
+- Implemented `statistics/tests/anova.py` (`ANOVAEngine`) comparing multiple sample groups with One-Way Parametric ANOVA or Kruskal-Wallis non-parametric fallback and post-hoc Tukey HSD pairwise comparisons.
+
+### commit 3 — feat: chi-square module
+- Implemented `statistics/tests/chisquare.py` (`ChiSquareEngine`) for 2D contingency tables, checking expected cell counts $\ge 5$, warning when low expected counts occur, and computing Cramér's V.
+
+### commit 4 — feat: multiple-comparison correction
+- Implemented `statistics/tests/corrections.py` (`MultipleComparisonCorrector`) executing Bonferroni FWER and Benjamini-Hochberg FDR adjustments.
+
+### commit 5 — test: ground-truth validation
+- Added `tests/test_hypothesis_testing.py` verifying ground-truth promotion lift (+35% volume) detection, false positive rate control ($\le 0.05$), ANOVA post-hoc Tukey, Chi-Square expected frequency warnings, and p-value corrections.
+
+
 
 
