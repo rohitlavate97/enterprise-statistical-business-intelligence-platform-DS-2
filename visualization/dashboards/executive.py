@@ -1,13 +1,12 @@
 """Executive Dashboard Builder (KPI Summary Cards, Revenue Trends, Regional Sunburst)."""
 
-import plotly.express as px
 import plotly.graph_objects as go
 import polars as pl
-from visualization.theme import DARK_PALETTE, apply_enterprise_theme
+from visualization.theme import apply_enterprise_theme
 
 
 class ExecutiveDashboardBuilder:
-    """Builds Executive overview Plotly figures."""
+    """Builds Executive overview Plotly figures using native Graph Objects."""
 
     def build_kpi_cards(self, rev: float, profit: float, margin_pct: float, aov: float) -> go.Figure:
         """Create 4-card executive KPI summary indicator figure."""
@@ -54,15 +53,36 @@ class ExecutiveDashboardBuilder:
         return fig
 
     def build_revenue_treemap(self, df_orders: pl.DataFrame, df_stores: pl.DataFrame) -> go.Figure:
-        """Create Store & Region Revenue Treemap."""
-        merged = df_orders.join(df_stores, on="store_id").to_pandas()
-        fig = px.treemap(
-            merged,
-            path=["region", "store_type", "store_id"],
-            values="total_amount",
-            color="net_profit",
-            color_continuous_scale="Viridis",
-            title="Revenue & Profit Hierarchy Treemap",
+        """Create Store & Region Revenue Treemap using native go.Treemap."""
+        merged = df_orders.join(df_stores, on="store_id")
+
+        region_agg = merged.group_by("region").agg(pl.col("total_amount").sum().alias("rev"))
+        store_agg = merged.group_by(["region", "store_id"]).agg(pl.col("total_amount").sum().alias("rev"))
+
+        labels = []
+        parents = []
+        values = []
+
+        # Root regions
+        for r in region_agg.to_dicts():
+            labels.append(r["region"])
+            parents.append("")
+            values.append(float(r["rev"]))
+
+        # Stores under regions
+        for s in store_agg.to_dicts():
+            labels.append(s["store_id"])
+            parents.append(s["region"])
+            values.append(float(s["rev"]))
+
+        fig = go.Figure(
+            go.Treemap(
+                labels=labels,
+                parents=parents,
+                values=values,
+                textinfo="label+value+percent parent",
+            )
         )
-        apply_enterprise_theme(fig, title="Revenue & Profit Hierarchy by Region & Store Type", height=500)
+
+        apply_enterprise_theme(fig, title="Revenue & Profit Hierarchy by Region & Store", height=500)
         return fig

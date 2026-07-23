@@ -2,7 +2,6 @@
 
 from typing import Any
 import numpy as np
-import plotly.express as px
 import plotly.graph_objects as go
 import polars as pl
 from scipy import stats
@@ -10,7 +9,7 @@ from visualization.theme import apply_enterprise_theme
 
 
 class StatisticalDashboardBuilder:
-    """Builds statistical diagnostic and distribution Plotly figures."""
+    """Builds statistical diagnostic and distribution Plotly figures using native Graph Objects."""
 
     def build_residual_qq_plot(self, residuals: list[float] | np.ndarray) -> go.Figure:
         """Create Residual Q-Q Plot comparing empirical residual quantiles against theoretical Normal quantiles."""
@@ -47,17 +46,21 @@ class StatisticalDashboardBuilder:
         return fig
 
     def build_category_violin_plot(self, df_orders: pl.DataFrame, df_items: pl.DataFrame, df_products: pl.DataFrame) -> go.Figure:
-        """Create category distribution violin plot with box overlay."""
-        merged = df_items.join(df_products, on="product_id").to_pandas()
+        """Create category distribution violin plot using native go.Violin."""
+        merged = df_items.join(df_products, on="product_id")
+        categories = merged["category"].unique().to_list()
 
-        fig = px.violin(
-            merged,
-            x="category",
-            y="line_subtotal",
-            color="category",
-            box=True,
-            points="outliers",
-            title="Order Subtotal Distribution by Category (Violin & Outliers)",
-        )
+        fig = go.Figure()
+        for cat in categories:
+            cat_vals = merged.filter(pl.col("category") == cat)["line_subtotal"].to_list()
+            fig.add_trace(
+                go.Violin(
+                    y=cat_vals,
+                    name=cat,
+                    box_visible=True,
+                    points="outliers",
+                )
+            )
+
         apply_enterprise_theme(fig, title="Order Subtotal Distribution by Category", height=500)
         return fig
