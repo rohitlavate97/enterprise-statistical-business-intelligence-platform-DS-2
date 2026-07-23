@@ -1,14 +1,13 @@
 """Correlation & Matrix Dashboard Builder (Correlation Heatmaps & Scatter Matrices)."""
 
 import numpy as np
-import plotly.express as px
 import plotly.graph_objects as go
 import polars as pl
 from visualization.theme import apply_enterprise_theme
 
 
 class CorrelationDashboardBuilder:
-    """Builds Correlation Heatmap and Scatter Matrix Plotly figures."""
+    """Builds Correlation Heatmap and Scatter Matrix Plotly figures using native Graph Objects."""
 
     def build_correlation_heatmap(self, df_features: pl.DataFrame) -> go.Figure:
         """Create correlation heatmap with color scale natively in Polars/NumPy."""
@@ -19,15 +18,18 @@ class CorrelationDashboardBuilder:
         matrix_np = df_features.select(num_cols).to_numpy()
         corr_matrix = np.corrcoef(matrix_np, rowvar=False).round(3)
 
-        fig = px.imshow(
-            corr_matrix,
-            x=num_cols,
-            y=num_cols,
-            text_auto=True,
-            color_continuous_scale="RdBu_r",
-            zmin=-1.0,
-            zmax=1.0,
-            title="Feature Correlation Matrix Heatmap",
+        fig = go.Figure(
+            go.Heatmap(
+                z=corr_matrix,
+                x=num_cols,
+                y=num_cols,
+                colorscale="RdBu",
+                zmin=-1.0,
+                zmax=1.0,
+                text=corr_matrix,
+                texttemplate="%{text}",
+            )
         )
+
         apply_enterprise_theme(fig, title="Feature Correlation Heatmap", height=500)
         return fig
