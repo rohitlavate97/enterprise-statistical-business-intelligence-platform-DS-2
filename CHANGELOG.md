@@ -123,6 +123,21 @@ grouped by phase branch.
 ### commit 5 — test: framework validation
 - Added `tests/test_ab_testing.py` verifying sample size calculations, conversion Z-tests, multi-metric FDR correction, and dashboard data layer output.
 
+## phase-07-regression-module
+
+### commit 1 — feat: OLS regression
+- Implemented `statistics/regression/ols.py` (`OLSRegressionEngine`) with complete residual diagnostic suite (R², Adjusted R², Durbin-Watson autocorrelation, Breusch-Pagan heteroskedasticity, Jarque-Bera residual normality).
+
+### commit 2 — feat: multiple regression
+- Implemented `statistics/regression/multiple.py` (`MultipleRegressionEngine`) calculating feature-level Variance Inflation Factor (VIF) and flagging severe multicollinearity ($VIF > 10.0$).
+
+### commit 3 — feat: logistic regression
+- Implemented `statistics/regression/logistic.py` (`LogisticRegressionEngine`) with maximum likelihood estimation, odds ratios, McFadden's Pseudo-R², and classification performance metrics (Accuracy, Precision, Recall).
+
+### commit 4 — test: regression tests
+- Added `tests/test_regression.py` verifying slope/intercept recovery on OLS, VIF multicollinearity detection on collinear inputs, and logistic regression accuracy/pseudo-R².
+
+
 
 
 
