@@ -4,6 +4,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 
+from services.routers.analytics import router as analytics_router
+from services.routers.forecasting import router as forecasting_router
+
+
 def create_fastapi_app() -> FastAPI:
     """Instantiate and configure the Enterprise Statistical BI REST API application."""
     app = FastAPI(
@@ -22,6 +26,10 @@ def create_fastapi_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    # Include API Routers
+    app.include_router(analytics_router)
+    app.include_router(forecasting_router)
 
     @app.get("/health", tags=["Health"])
     def health_check() -> dict[str, str]:
