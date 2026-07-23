@@ -137,6 +137,27 @@ grouped by phase branch.
 ### commit 4 — test: regression tests
 - Added `tests/test_regression.py` verifying slope/intercept recovery on OLS, VIF multicollinearity detection on collinear inputs, and logistic regression accuracy/pseudo-R².
 
+## phase-08-forecasting-module
+
+### commit 1 — feat: decomposition
+- Implemented `forecasting/decomposition.py` (`TimeSeriesDecomposer`) extracting trend, seasonal, and residual components.
+
+### commit 2 — feat: chronological split utility
+- Implemented `forecasting/split.py` (`ChronologicalSplitter`) providing zero-lookahead-bias chronological splits and expanding-window walk-forward validation folds.
+
+### commit 3 — feat: ARIMA/SARIMA
+- Implemented `forecasting/arima.py` (`ARIMAForecaster`) generating out-of-sample point forecasts, prediction intervals, and AIC/BIC model metrics.
+
+### commit 4 — feat: exponential smoothing
+- Implemented `forecasting/exponential_smoothing.py` (`HoltWintersForecaster`) for level, trend, and seasonal exponential smoothing predictions.
+
+### commit 5 — feat: evaluation + intervals
+- Implemented `forecasting/evaluation.py` (`ForecastEvaluator`) computing out-of-sample MAE, RMSE, MAPE, and multi-model ranking.
+
+### commit 6 — test: lookahead-bias tests
+- Added `tests/test_forecasting.py` asserting zero lookahead leakage across walk-forward folds and verifying decomposition, ARIMA, Holt-Winters, and evaluator modules.
+
+
 
 
 
