@@ -177,6 +177,21 @@ grouped by phase branch.
 ### commit 6 — test: streaming vs batch equivalence
 - Added `tests/test_streaming.py` asserting Welford incremental metrics match full-batch numpy calculations within $10^{-6}$ tolerance and verifying anomaly alert generation.
 
+## phase-10-business-analytics
+
+### commit 1 — feat: core KPIs
+- Implemented `analytics/kpis.py` (`BusinessKPICalculator`) computing Total Revenue, Net Profit, Profit Margin %, AOV, Repeat Customer Rate, and Historical CLV with clear documented formulas and caveat notes.
+
+### commit 2 — feat: sample-size-aware ranking
+- Implemented `analytics/ranking.py` (`SampleSizeAwareRanker`) executing store and regional ranking with m-estimate Bayesian shrinkage to penalize small-sample variance noise.
+
+### commit 3 — feat: inventory & risk indicators
+- Implemented `analytics/inventory_risk.py` (`InventoryRiskAnalyzer`) calculating inventory turnover ratio, SKUs below reorder point, and 5,000-trial Monte Carlo stockout risk simulation.
+
+### commit 4 — test: KPI validation
+- Added `tests/test_analytics.py` matching KPI calculations against expected hand-calculated values, testing Bayesian store ranking, and verifying Monte Carlo inventory risk outputs.
+
+
 
 
 
