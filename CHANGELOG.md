@@ -191,6 +191,27 @@ grouped by phase branch.
 ### commit 4 — test: KPI validation
 - Added `tests/test_analytics.py` matching KPI calculations against expected hand-calculated values, testing Bayesian store ranking, and verifying Monte Carlo inventory risk outputs.
 
+## phase-11-advanced-analytics
+
+### commit 1 — feat: RFM & segmentation
+- Implemented `analytics/segmentation.py` (`RFMSegmentationEngine`) performing Recency, Frequency, Monetary quantile scoring and segmenting customers into Champions, Loyal, Recent, At Risk, Lost.
+
+### commit 2 — feat: ABC/Pareto analysis
+- Implemented `analytics/pareto.py` (`ParetoAnalysisEngine`) classifying product portfolio into Class A (top 80% revenue), Class B (next 15%), and Class C (tail 5%).
+
+### commit 3 — feat: price sensitivity analysis
+- Implemented `analytics/price_sensitivity.py` (`PriceSensitivityAnalyzer`) fitting log-log OLS elasticity curves $\ln(Q) = \alpha + \beta \ln(P)$ to evaluate price elasticity of demand.
+
+### commit 4 — feat: promotion impact
+- Implemented `analytics/promotion_impact.py` (`PromotionImpactAnalyzer`) conducting quasi-experimental Difference-in-Differences (DiD) evaluation controlling for baseline seasonality trends.
+
+### commit 5 — feat: store performance analysis
+- Implemented `analytics/store_performance.py` (`StorePerformanceAnalyzer`) calculating Revenue/SqFt, Profit/Employee, and Rent-to-Revenue operational efficiency ratios.
+
+### commit 6 — test: advanced analytics validation
+- Added `tests/test_advanced_analytics.py` validating RFM scoring, ABC Pareto boundaries, price elasticity curve fitting, DiD causal lift, and store performance ratios.
+
+
 
 
 
