@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from typing import Any
 import numpy as np
 import polars as pl
-from statsmodels.tsa.seasonal import seasonal_decompose
 
 
 @dataclass
@@ -21,7 +20,7 @@ class DecompositionResult:
 
 
 class TimeSeriesDecomposer:
-    """Decomposes time series data into trend, seasonal, and residual noise components."""
+    """Decomposes time series data into trend, seasonal, and residual noise components using pure NumPy."""
 
     def decompose(
         self,
@@ -30,28 +29,46 @@ class TimeSeriesDecomposer:
         period: int = 7,
         model: str = "additive",
     ) -> DecompositionResult:
-        """Perform classical time series decomposition."""
+        """Perform classical time series decomposition using centered moving average smoothing."""
         arr = np.asarray(data if not isinstance(data, pl.Series) else data.to_numpy(), dtype=np.float64)
         n = len(arr)
 
         if n < 2 * period:
             raise ValueError(f"Decomposition requires at least 2 full periods of observations; got N={n}, period={period}.")
 
-        # Classical seasonal decomposition
-        res = seasonal_decompose(arr, model=model, period=period, extrapolate_trend="freq")
+        # Centered moving average for trend estimation
+        kernel = np.ones(period) / float(period)
+        trend = np.convolve(arr, kernel, mode="same")
+        # Fix boundary endpoints
+        half = period // 2
+        trend[:half] = np.mean(arr[:period])
+        trend[-half:] = np.mean(arr[-period:])
 
-        trend_list = np.nan_to_num(res.trend, nan=float(np.nanmean(res.trend))).tolist()
-        seasonal_list = np.nan_to_num(res.seasonal, nan=0.0).tolist()
-        resid_list = np.nan_to_num(res.resid, nan=0.0).tolist()
+        detrended = arr - trend if model == "additive" else arr / (trend + 1e-12)
+
+        # Average seasonal component per seasonal index
+        seasonal_pattern = np.zeros(period)
+        for i in range(period):
+            seasonal_pattern[i] = np.mean(detrended[i::period])
+
+        # Center seasonal pattern so its sum is 0 (additive) or mean is 1 (multiplicative)
+        if model == "additive":
+            seasonal_pattern -= np.mean(seasonal_pattern)
+            seasonal = np.tile(seasonal_pattern, int(np.ceil(n / period)))[:n]
+            residual = arr - trend - seasonal
+        else:
+            seasonal_pattern /= (np.mean(seasonal_pattern) + 1e-12)
+            seasonal = np.tile(seasonal_pattern, int(np.ceil(n / period)))[:n]
+            residual = arr / ((trend * seasonal) + 1e-12)
 
         date_list = dates or [f"T+{i}" for i in range(n)]
 
         return DecompositionResult(
             dates=date_list,
             observed=arr.tolist(),
-            trend=trend_list,
-            seasonal=seasonal_list,
-            residual=resid_list,
+            trend=trend.tolist(),
+            seasonal=seasonal.tolist(),
+            residual=residual.tolist(),
             model_type=model,
             period=period,
         )

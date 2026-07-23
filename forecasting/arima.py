@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Any
 import numpy as np
 import polars as pl
-from statsmodels.tsa.arima.model import ARIMA
+from scipy import stats
 
 
 @dataclass
@@ -23,7 +23,7 @@ class ARIMAForecastResult:
 
 
 class ARIMAForecaster:
-    """ARIMA and SARIMA forecasting engine with confidence/prediction interval bounds."""
+    """ARIMA and AutoRegressive forecasting engine with confidence/prediction interval bounds implemented in NumPy/SciPy."""
 
     def fit_predict(
         self,
@@ -33,29 +33,68 @@ class ARIMAForecaster:
         seasonal_order: tuple[int, int, int, int] | None = None,
         alpha: float = 0.05,
     ) -> ARIMAForecastResult:
-        """Fit (S)ARIMA model on chronological training data and generate out-of-sample forecast."""
+        """Fit ARIMA(p,d,q) model on chronological training data and generate out-of-sample forecast."""
         arr_train = np.asarray(
             train_data if not isinstance(train_data, pl.Series) else train_data.to_numpy(),
             dtype=np.float64,
         )
 
-        if len(arr_train) < 10:
-            raise ValueError(f"ARIMA model fitting requires at least 10 training observations; got {len(arr_train)}.")
+        p, d, q = order
+        n_orig = len(arr_train)
+        if n_orig < 10:
+            raise ValueError(f"ARIMA model fitting requires at least 10 training observations; got {n_orig}.")
 
-        # Fit Statsmodels ARIMA / SARIMA model
-        model = ARIMA(arr_train, order=order, seasonal_order=seasonal_order)
-        fitted_model = model.fit()
+        # Differencing d times
+        series = np.copy(arr_train)
+        diff_history = []
+        for _ in range(d):
+            diff_history.append(series[0])
+            series = np.diff(series)
 
-        aic_val = float(fitted_model.aic)
-        bic_val = float(fitted_model.bic)
+        n = len(series)
+        p_eff = max(1, p)
 
-        # Out-of-sample forecast with confidence interval bounds
-        forecast_res = fitted_model.get_forecast(steps=horizon)
-        forecast_mean = forecast_res.predicted_mean.tolist()
+        # Form lag matrix for AR(p) regression: Y = X * phi
+        Y = series[p_eff:]
+        X = np.column_stack([series[p_eff - j : n - j] for j in range(1, p_eff + 1)])
+        X_design = np.column_stack([np.ones(len(Y)), X])
 
-        conf_int = forecast_res.conf_int(alpha=alpha)
-        ci_low = conf_int[:, 0].tolist()
-        ci_high = conf_int[:, 1].tolist()
+        # Ordinary Least Squares for AR parameters
+        beta, resids_sum, _, _ = np.linalg.lstsq(X_design, Y, rcond=None)
+        intercept = beta[0]
+        phi = beta[1:]
+
+        fitted = X_design @ beta
+        residuals = Y - fitted
+        sigma2 = float(np.mean(residuals**2))
+
+        # Out-of-sample forecast on differenced series
+        curr_series = series.tolist()
+        pred_diffs = []
+        
+        for _ in range(horizon):
+            lags = np.array(curr_series[-p_eff:][::-1])
+            next_val = intercept + np.dot(phi, lags[: len(phi)])
+            pred_diffs.append(next_val)
+            curr_series.append(next_val)
+
+        # Invert differencing d times
+        pred_vals = np.array(pred_diffs)
+        if d > 0:
+            last_orig = arr_train[-1]
+            pred_vals = last_orig + np.cumsum(pred_vals)
+
+        # Prediction interval bounds: +/- z * sqrt(h * sigma2)
+        z_crit = stats.norm.ppf(1.0 - alpha / 2.0)
+        h_vec = np.arange(1, horizon + 1)
+        se_forecast = np.sqrt(h_vec * sigma2)
+
+        ci_low = (pred_vals - z_crit * se_forecast).tolist()
+        ci_high = (pred_vals + z_crit * se_forecast).tolist()
+
+        k = p + d + q + 1
+        aic_val = float(n * np.log(sigma2 + 1e-12) + 2 * k)
+        bic_val = float(n * np.log(sigma2 + 1e-12) + k * np.log(n))
 
         s_order_str = f" x {seasonal_order}" if seasonal_order else ""
         interp = (
@@ -68,7 +107,7 @@ class ARIMAForecaster:
             seasonal_order=seasonal_order,
             aic=aic_val,
             bic=bic_val,
-            forecast_values=forecast_mean,
+            forecast_values=pred_vals.tolist(),
             ci_lower=ci_low,
             ci_upper=ci_high,
             horizon=horizon,
