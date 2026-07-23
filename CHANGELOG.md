@@ -157,6 +157,27 @@ grouped by phase branch.
 ### commit 6 — test: lookahead-bias tests
 - Added `tests/test_forecasting.py` asserting zero lookahead leakage across walk-forward folds and verifying decomposition, ARIMA, Holt-Winters, and evaluator modules.
 
+## phase-09-streaming-statistics
+
+### commit 1 — feat: simulated live transaction feed
+- Implemented `streaming/feed.py` (`LiveTransactionFeed`) emitting real-time order ticks into a queue buffer with anomaly price spike injection.
+
+### commit 2 — feat: online statistics
+- Implemented `streaming/welford.py` (`WelfordAccumulator`) executing Welford's algorithm for $O(1)$ single-pass incremental calculation of mean, sample variance, std_dev, min, max, and running count.
+
+### commit 3 — feat: streaming anomaly detection
+- Implemented `streaming/anomaly.py` (`StreamingAnomalyDetector`) tracking EWMA control-chart limits and flagging $Z \ge 3.0$ outlier ticks in real time.
+
+### commit 4 — feat: live dashboard data panel
+- Implemented `streaming/panel.py` (`LiveDataPanel`) aggregating feed emission, Welford metrics, and active anomaly alerts for Plotly UI snapshot rendering.
+
+### commit 5 — docs: honest scope note
+- Added `docs/streaming_architecture.md` clarifying in-memory simulation scope, Welford mathematical equations, and production Kafka / Flink infrastructure requirements.
+
+### commit 6 — test: streaming vs batch equivalence
+- Added `tests/test_streaming.py` asserting Welford incremental metrics match full-batch numpy calculations within $10^{-6}$ tolerance and verifying anomaly alert generation.
+
+
 
 
 
