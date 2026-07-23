@@ -251,6 +251,27 @@ grouped by phase branch.
 ### commit 6 — test: app layout smoke test
 - Added `tests/test_ui.py` asserting Dash app layout initialization and component structural integrity.
 
+## phase-14-api-services
+
+### commit 1 — feat: FastAPI app skeleton
+- Implemented `services/app.py` (`create_fastapi_app`) instantiating the FastAPI application, CORS middleware, and `/health` check.
+
+### commit 2 — feat: Pydantic request/response schemas
+- Implemented `services/schemas.py` defining type-checked Pydantic request and response models (`ForecastRequest`, `ExperimentEvaluateRequest`, `KPIResponse`).
+
+### commit 3 — feat: API routers
+- Implemented `services/routers/analytics.py` (`/analytics/kpis`, `/analytics/experiments/evaluate`) and `services/routers/forecasting.py` (`/forecasting/predict`).
+
+### commit 4 — feat: middleware & error handling
+- Implemented `services/middleware.py` (`setup_exception_handlers`) returning structured JSON error payloads for input validation and unhandled exceptions.
+
+### commit 5 — docs: API OpenAPI docs
+- Added `docs/api_documentation.md` documenting REST API endpoints, request JSON schemas, response structures, and HTTP status codes.
+
+### commit 6 — test: API test suite
+- Added `tests/test_api.py` executing FastAPI `TestClient` integration tests for 200 OK success responses and 422 input validation error handling.
+
+
 
 
 
