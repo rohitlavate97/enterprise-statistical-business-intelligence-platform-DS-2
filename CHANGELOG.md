@@ -271,6 +271,21 @@ grouped by phase branch.
 ### commit 6 — test: API test suite
 - Added `tests/test_api.py` executing FastAPI `TestClient` integration tests for 200 OK success responses and 422 input validation error handling.
 
+## phase-15-production-hardening
+
+### commit 1 — ci: GitHub Actions complete matrix
+- Updated `.github/workflows/ci.yml` matrix testing across Python 3.11 and 3.12 versions.
+
+### commit 2 — test: end-to-end integration suite
+- Added `tests/test_e2e.py` executing master end-to-end integration test (Generator -> Loader -> Assumptions -> Hypothesis Test -> OLS Regression -> ARIMA Forecast -> Business KPIs -> Dash Visualization).
+
+### commit 3 — docs: master README overhaul
+- Overhauled `README.md` with complete architectural blueprint, mathematical capabilities, quickstart guide, testing instructions, and Docker deployment.
+
+### commit 4 — docs: CHANGELOG final release summary
+- Completed final release documentation for all 15 roadmap phases and tagged `v1.0-production-release`.
+
+
 
 
 
