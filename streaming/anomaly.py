@@ -38,13 +38,13 @@ class StreamingAnomalyDetector:
             self.ewma_var = 1.0
             return None
 
-        # Calculate EWMA mean and variance
+        ewma_std = float(np.sqrt(self.ewma_var)) if self.ewma_var > 0 else 1.0
+        z_score = float((val - self.ewma_mean) / ewma_std)
+
+        # Update EWMA mean and variance for next tick
         delta = val - self.ewma_mean
         self.ewma_mean += self.alpha * delta
         self.ewma_var = (1.0 - self.alpha) * (self.ewma_var + self.alpha * delta**2)
-
-        ewma_std = float(np.sqrt(self.ewma_var)) if self.ewma_var > 0 else 1e-6
-        z_score = float((val - self.ewma_mean) / ewma_std)
 
         if abs(z_score) >= self.z_threshold:
             severity = "CRITICAL" if abs(z_score) > 5.0 else "WARNING"
