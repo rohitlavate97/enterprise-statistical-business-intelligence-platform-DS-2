@@ -50,9 +50,9 @@ class RFMSegmentationEngine:
         # Recency: lower days = higher score (5 is best)
         rfm_scored = rfm_raw.with_columns(
             [
-                pl.col("recency_days").qcut(5, labels=["5", "4", "3", "2", "1"]).cast(pl.Int64).alias("R_score"),
+                pl.col("recency_days").qcut(5, labels=["5", "4", "3", "2", "1"], allow_duplicates=True).cast(pl.Int64).alias("R_score"),
                 pl.col("frequency").rank("dense").qcut(5, labels=["1", "2", "3", "4", "5"], allow_duplicates=True).cast(pl.Int64).alias("F_score"),
-                pl.col("monetary").qcut(5, labels=["1", "2", "3", "4", "5"]).cast(pl.Int64).alias("M_score"),
+                pl.col("monetary").qcut(5, labels=["1", "2", "3", "4", "5"], allow_duplicates=True).cast(pl.Int64).alias("M_score"),
             ]
         )
 
