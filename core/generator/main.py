@@ -33,7 +33,7 @@ class SyntheticDataGenerator:
         # 2. Calendar & Weather
         dates = self.cal_gen.generate_date_range(self.config.start_date, self.config.end_date)
         holidays_df = self.cal_gen.generate_holidays(dates)
-        regions = stores_df["region"].unique().to_list()
+        regions = sorted(stores_df["region"].unique().to_list())
         weather_df = self.cal_gen.generate_weather(dates, regions)
 
         # 3. Transactions
